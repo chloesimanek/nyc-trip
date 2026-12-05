@@ -12,6 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NYC Food">
 <title>NYC Food Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>/* required styles */
 
 .leaflet-pane,
@@ -680,7 +683,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   --c-coffee:#7c4a2d; --c-pastries:#d9467a; --c-bagels:#d97706; --c-pizza:#dc2626;
   --c-restaurants:#2563eb; --c-brunch:#0f8a6a; --c-dessert:#8b5cf6;
   --water:#cfe8df; --land:#fbf6ec; --other:#e6e2d8;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;color:var(--ink);background:var(--paper)}
@@ -699,7 +702,7 @@ header{padding:0 16px 10px;border-bottom:1px solid var(--line);background:var(--
 .banner h1,.banner .sub{position:relative;color:#fff;text-shadow:0 1px 2px rgba(60,10,10,.75),0 0 6px rgba(60,10,10,.45)}
 .banner .sub{color:#fff4d6;margin:0;display:inline-block;background:rgba(31,90,62,.75);border-radius:6px;padding:2px 8px;font-size:12px}
 .banner{text-align:center}
-.banner h1{display:inline-block;margin:0;padding:7px 22px 8px;background:#b3202f;color:#fff;text-shadow:none;font-family:Georgia,'Times New Roman',serif;font-size:27px;font-weight:700;letter-spacing:.02em;border:2px solid var(--gold2);border-radius:10px;box-shadow:0 0 0 3px #b3202f,0 0 0 5px var(--gold2),0 3px 10px rgba(60,10,10,.35)}
+.banner h1{display:inline-block;margin:0;padding:7px 22px 8px;background:#b3202f;color:#fff;text-shadow:none;font-family:"Fraunces",Georgia,'Times New Roman',serif;font-size:26px;font-weight:600;letter-spacing:0;border:1.5px solid var(--gold2);border-radius:8px;box-shadow:0 0 0 2px #b3202f,0 0 0 4px var(--gold2),0 2px 8px rgba(60,10,10,.28)}
 .garland{display:none}
 h1{font-size:19px;margin:0 0 2px;letter-spacing:-.01em}
 .sub{font-size:12.5px;color:var(--ink2);margin:0 0 10px}
@@ -725,7 +728,7 @@ h1{font-size:19px;margin:0 0 2px;letter-spacing:-.01em}
 .item.sel{background:#fde4ee}
 .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;flex:none;color:#fff}
 .meta{min-width:0;flex:1}
-.nm{font-weight:600;font-size:15px;line-height:1.25}
+.nm{font-family:"Fraunces",Georgia,'Times New Roman',serif;font-weight:600;font-size:15px;line-height:1.25}
 .cz{font-size:12px;color:var(--ink2);margin-top:1px}
 .ad{font-size:12px;color:var(--ink2);margin-top:2px}
 .dist{font-size:11.5px;color:var(--ink2);white-space:nowrap;padding-top:2px}
@@ -763,7 +766,7 @@ h1{font-size:19px;margin:0 0 2px;letter-spacing:-.01em}
 #snow.hide{opacity:0}
 .leaflet-popup-content{margin:12px 14px;font-size:13px;line-height:1.4;min-width:200px}
 .pp-badge{display:inline-block;font-size:11px;font-weight:700;color:#fff;border-radius:999px;padding:2px 8px;margin-bottom:5px}
-.pp-nm{font-size:16px;font-weight:700;margin:0 0 1px}
+.pp-nm{font-family:"Fraunces",Georgia,'Times New Roman',serif;font-size:16px;font-weight:700;margin:0 0 1px}
 .pp-cz{color:var(--ink2);font-size:12.5px}
 .pp-ad{margin-top:6px}
 .pp-note{margin-top:6px;background:#fde8f0;border-radius:6px;padding:5px 7px;font-size:12.5px}
@@ -795,8 +798,8 @@ h1{font-size:19px;margin:0 0 2px;letter-spacing:-.01em}
   <aside id="side">
     <header>
       <div class="banner"><h1>NYC Food Map</h1></div>
-      <div class="search"><input id="q" type="search" placeholder="Search places by name…" autocomplete="off" aria-label="Search places by name"><button id="qx" aria-label="Clear search">×</button></div>
-      <div class="chips" id="chips" role="toolbar" aria-label="Filter by category"></div>
+      <div class="search"><input id="q" type="search" placeholder="Search places or notes…" autocomplete="off" aria-label="Search places or notes"><button id="qx" aria-label="Clear search">×</button></div>
+      <div class="chips" id="chips" role="toolbar" aria-label="Filter places"></div>
       <div class="tools"><span id="count"></span>
 </div>
     </header>
@@ -890,13 +893,13 @@ function pinIcon(p,sel){const c=CAT[p.cat];const small=map.getZoom()<12.5;
     html:`<div class="pin${sel?' sel':''}${small?' small':''}" style="--c:${c.h}">${small?'':c.e}</div>`});}
 function popupHtml(p){const c=CAT[p.cat];
   const q=encodeURIComponent(`${p.name}, ${p.addr}, ${p.boro}, NY`);
-  return `<span class="pp-badge" style="background:${c.h}">${c.e} ${esc(p.cat)}</span>${p.star?'<span class="star">★ starred</span>':''}
-  <div class="pp-nm">${esc(p.name)}</div>${p.sub?`<div class="pp-cz">${esc(p.sub)}</div>`:''}
+  return `<span class="pp-badge" style="background:${c.h}">${c.e} ${esc(p.cat)}</span>
+  <div class="pp-nm">${esc(p.name)}${p.star?'<span class="star">★</span>':''}</div>${p.sub?`<div class="pp-cz">${esc(p.sub)}</div>`:''}
   <div class="pp-ad">📍 ${esc(p.addr)}, ${esc(p.boro)}</div>
   <div class="pp-svc"><b>Style:</b> ${esc(p.style)}<br><b>Price:</b> <span class="tag price">${p.price}</span><br><b>Reservations:</b> <span class="tag r-${resK(p)}">${esc(p.res)}</span></div>
   ${p.note?`<div class="pp-note">${esc(p.note)}</div>`:''}
   ${p.also?`<div class="pp-also">Other locations: ${esc(p.also)}</div>`:''}
-  <div class="pp-dist">🏨 ${p.mi<0.05?'0':p.mi.toFixed(1)} mi from hotel<br><a class="pp-link" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Directions in Maps</a></div>`;}
+  <div class="pp-dist"><a class="pp-link" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Directions in Maps</a> · <a class="pp-link" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Open Search</a></div>`;}
 PLACES.forEach(p=>{
   p.marker=L.marker([p.mlat,p.mlon],{icon:pinIcon(p,false),title:p.name,riseOnHover:true}).bindPopup(()=>popupHtml(p),{maxWidth:280,autoPanPaddingTopLeft:[10,60]});
   p.marker.on('click',()=>select(p,false));
@@ -908,9 +911,11 @@ let cat='All', query='', sort='list';
 const $=s=>document.querySelector(s);
 const ORDER=Object.fromEntries(PLACES.map((p,i)=>[p.id,i]));
 function visible(){const q=query.trim().toLowerCase();
-  return PLACES.filter(p=>(cat==='All'||p.cat===cat)&&(!q||p.name.toLowerCase().includes(q)||(p.sub||'').toLowerCase().includes(q)||p.addr.toLowerCase().includes(q)));}
+  return PLACES.filter(p=>(cat==='All'||cat==='Starred'&&p.star||p.cat===cat)&&(!q||p.name.toLowerCase().includes(q)||(p.sub||'').toLowerCase().includes(q)||p.addr.toLowerCase().includes(q)||(p.boro||'').toLowerCase().includes(q)||(p.note||'').toLowerCase().includes(q)));}
 function renderChips(){const counts={};PLACES.forEach(p=>counts[p.cat]=(counts[p.cat]||0)+1);
-  $('#chips').innerHTML=[{k:'All',e:''},...CATS].map(c=>`<button class="chip${cat===c.k?' on':''}" data-c="${esc(c.k)}">${c.e?c.e+' ':''}${esc(c.k)}<span class="n">${c.k==='All'?PLACES.length:counts[c.k]}</span></button>`).join('');}
+  const starredCount=PLACES.filter(p=>p.star).length;
+  const filters=[{k:'All',e:''},{k:'Starred',e:'★'},...CATS];
+  $('#chips').innerHTML=filters.map(c=>`<button class="chip${cat===c.k?' on':''}" data-c="${esc(c.k)}">${c.e?c.e+' ':''}${esc(c.k)}<span class="n">${c.k==='All'?PLACES.length:c.k==='Starred'?starredCount:counts[c.k]||0}</span></button>`).join('');}
 const resK=p=>/hard|Book ahead for/.test(p.res)?'E':/recommended/.test(p.res)?'R':'W';
 function itemHtml(p){const c=CAT[p.cat];
   return `<div class="item${selected===p?' sel':''}" role="listitem" tabindex="0" data-id="${p.id}"><div class="ic" style="background:${c.h}">${c.e}</div>
@@ -921,7 +926,7 @@ function render(){
   $('#count').textContent=`${v.length} place${v.length===1?'':'s'}`;
   $('#qx').style.display=query?'block':'none';
   let html='';
-  if(!v.length){html='<div class="empty">No places match. Try a different name or category.</div>';}
+  if(!v.length){html='<div class="empty">No places match. Try a different name, note, or filter.</div>';}
   else{ CATS.forEach(c=>{const g=v.filter(p=>p.cat===c.k).sort((a,b)=>ORDER[a.id]-ORDER[b.id]); if(!g.length)return;
       html+=`<div class="grp"><span class="dot" style="background:${c.h}"></span>${c.e} ${esc(c.k)} <span style="font-weight:500">· ${g.length}</span></div>`+g.map(itemHtml).join('');});}
   html+='<div class="foot">🎄 Happy holidays! Distances are straight-line from the hotel; walking times assume about 3 mph. Prices ($ to $$$$) are rough per-person guides. Seating and reservation tags reflect how each place usually works; policies change, so check Resy, OpenTable or the restaurant before you go. When a place has several locations, the pin is the one closest to the hotel or its main shop; others are listed in the popup. ★ = starred in your list.</div>';
