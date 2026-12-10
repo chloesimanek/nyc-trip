@@ -739,7 +739,6 @@ h1{font-size:19px;margin:0 0 2px;letter-spacing:-.01em}
 .tag.price{background:none;padding:1px 2px;color:var(--ink);font-weight:400;letter-spacing:.04em}
 .tag.r-W{background:#dcefe6;color:#1f6b4a}
 .pp-svc{margin-top:7px;font-size:12.5px;line-height:1.5}
-.star{color:#d97706;font-size:12px;margin-left:4px}
 .empty{padding:30px 16px;color:var(--ink2);font-size:14px;text-align:center}
 .foot{font-size:11px;color:#8a929c;padding:14px 16px;line-height:1.5}
 /* map ui */
@@ -918,7 +917,7 @@ function pinIcon(p,sel){const c=CAT[p.cat];const small=map.getZoom()<12.5;
 function popupHtml(p){const c=CAT[p.cat];
   const q=encodeURIComponent(`${p.name}, ${p.addr}, ${p.boro}, NY`);
   return `<span class="pp-badge" style="background:${c.h}">${c.e} ${esc(p.cat)}</span>
-  <div class="pp-nm">${esc(p.name)}${p.star?'<span class="star">★</span>':''}</div>${p.sub?`<div class="pp-cz">${esc(p.sub)}</div>`:''}
+  <div class="pp-nm">${esc(p.name)}</div>${p.sub?`<div class="pp-cz">${esc(p.sub)}</div>`:''}
   <div class="pp-ad">📍 ${esc(p.addr)}, ${esc(p.boro)}</div>
   <div class="pp-svc"><b>Style:</b> ${esc(p.style)}<br><b>Price:</b> <span class="tag price">${p.price}</span><br><b>Reservations:</b> <span class="tag r-${resK(p)}">${esc(p.res)}</span></div>
   ${p.note?`<div class="pp-note">${esc(p.note)}</div>`:''}
@@ -964,7 +963,7 @@ let cat='All', query='', sort='list';
 const $=s=>document.querySelector(s);
 const ORDER=Object.fromEntries(PLACES.map((p,i)=>[p.id,i]));
 function visible(){const q=query.trim().toLowerCase();
-  return PLACES.filter(p=>(cat==='All'||cat==='Starred'&&p.star||p.cat===cat)&&(!q||p.name.toLowerCase().includes(q)||(p.sub||'').toLowerCase().includes(q)||p.addr.toLowerCase().includes(q)||(p.boro||'').toLowerCase().includes(q)||(p.note||'').toLowerCase().includes(q)));}
+  return PLACES.filter(p=>(cat==='All'||p.cat===cat)&&(!q||p.name.toLowerCase().includes(q)||(p.sub||'').toLowerCase().includes(q)||p.addr.toLowerCase().includes(q)||(p.boro||'').toLowerCase().includes(q)||(p.note||'').toLowerCase().includes(q)));}
 function visibleIt(){const q=query.trim().toLowerCase();
   return ITIN.filter(it=>(day==='All'||it.day===day)&&(!q||it.name.toLowerCase().includes(q)||it.addr.toLowerCase().includes(q)||(it.info||'').toLowerCase().includes(q)));}
 const showFood=()=>mode!=='itin', showIt=()=>mode!=='food';
@@ -979,13 +978,11 @@ function itItemHtml(it){const d=DAY[it.day];
   <div class="meta"><div class="nm">${esc(it.name)}</div><div class="it-time">${esc(it.time)}</div><div class="ad">${esc(it.addr)}</div>${it.info?`<div class="it-info">${esc(it.info)}</div>`:''}</div>
   <div class="dist">${it.mi<0.05?'0':it.mi.toFixed(1)} mi</div></div>`;}
 function renderChips(){const counts={};PLACES.forEach(p=>counts[p.cat]=(counts[p.cat]||0)+1);
-  const starredCount=PLACES.filter(p=>p.star).length;
-  const filters=[{k:'All',e:''},{k:'Starred',e:'★'},...CATS];
-  $('#chips').innerHTML=filters.map(c=>`<button class="chip${cat===c.k?' on':''}" data-c="${esc(c.k)}">${c.e?c.e+' ':''}${esc(c.k)}<span class="n">${c.k==='All'?PLACES.length:c.k==='Starred'?starredCount:counts[c.k]||0}</span></button>`).join('');}
+  $('#chips').innerHTML=[{k:'All',e:''},...CATS].map(c=>`<button class="chip${cat===c.k?' on':''}" data-c="${esc(c.k)}">${c.e?c.e+' ':''}${esc(c.k)}<span class="n">${c.k==='All'?PLACES.length:counts[c.k]||0}</span></button>`).join('');}
 const resK=p=>/hard|Book ahead for/.test(p.res)?'E':/recommended/.test(p.res)?'R':'W';
 function itemHtml(p){const c=CAT[p.cat];
   return `<div class="item${selected===p?' sel':''}" role="listitem" tabindex="0" data-id="${p.id}"><div class="ic" style="background:${c.h}">${c.e}</div>
-  <div class="meta"><div class="nm">${esc(p.name)}${p.star?'<span class="star">★</span>':''}</div>${p.sub?`<div class="cz">${esc(p.sub)}</div>`:''}<div class="ad">${esc(p.addr)}${p.boro!=='Manhattan'?', '+esc(p.boro):''}</div><div class="tags"><span class="tag">${esc(p.style)}</span><span class="tag price">${p.price}</span><span class="tag r-${resK(p)}">${esc(p.res)}</span></div></div>
+  <div class="meta"><div class="nm">${esc(p.name)}</div>${p.sub?`<div class="cz">${esc(p.sub)}</div>`:''}<div class="ad">${esc(p.addr)}${p.boro!=='Manhattan'?', '+esc(p.boro):''}</div><div class="tags"><span class="tag">${esc(p.style)}</span><span class="tag price">${p.price}</span><span class="tag r-${resK(p)}">${esc(p.res)}</span></div></div>
   <div class="dist">${p.mi<0.05?'0':p.mi.toFixed(1)} mi</div></div>`;}
 function render(){
   const v=showFood()?visible():[], vi=showIt()?visibleIt():[];
@@ -994,7 +991,7 @@ function render(){
   let html='';
   if(showIt()){if(mode==='both')html+='<div class="sect">Itinerary</div>'; if(!vi.length)html+='<div class="empty">No itinerary stops match.</div>'; DAYS.forEach(d=>{const g=vi.filter(it=>it.day===d.k); if(!g.length)return; html+=`<div class="grp day" style="--dc:${d.color}"><span class="dot" style="background:${d.color}"></span>${esc(d.full)} <span style="font-weight:500">· ${g.length}</span></div>`+g.map(itItemHtml).join('');});}
   if(showFood()){if(mode==='both')html+='<div class="sect">Food</div>'; if(!v.length)html+='<div class="empty">No places match. Try a different name, note, or filter.</div>'; else CATS.forEach(c=>{const g=v.filter(p=>p.cat===c.k).sort((a,b)=>ORDER[a.id]-ORDER[b.id]); if(!g.length)return; html+=`<div class="grp"><span class="dot" style="background:${c.h}"></span>${c.e} ${esc(c.k)} <span style="font-weight:500">· ${g.length}</span></div>`+g.map(itemHtml).join('');});}
-  html+='<div class="foot">🎄 Happy holidays! Distances are straight-line from the hotel; itinerary numbers show the order of stops each day (pick a day to see the route); walking times assume about 3 mph. Prices ($ to $$$$) are rough per-person guides. Seating and reservation tags reflect how each place usually works; policies change, so check Resy, OpenTable or the restaurant before you go. When a place has several locations, the pin is the one closest to the hotel or its main shop; others are listed in the popup. ★ = starred in your list.</div>';
+  html+='<div class="foot">🎄 Happy holidays! Distances are straight-line from the hotel; itinerary numbers show the order of stops each day (pick a day to see the route); walking times assume about 3 mph. Prices ($ to $$$$) are rough per-person guides. Seating and reservation tags reflect how each place usually works; policies change, so check Resy, OpenTable or the restaurant before you go. When a place has several locations, the pin is the one closest to the hotel or its main shop; others are listed in the popup.</div>';
   $('#list').innerHTML=html;
   const ids=new Set(v.map(p=>p.id)); PLACES.forEach(p=>{const on=ids.has(p.id)||p===selected; if(on&&!map.hasLayer(p.marker))p.marker.addTo(map); if(!on&&map.hasLayer(p.marker))map.removeLayer(p.marker);});
   const iids=new Set(vi.map(x=>x.id)); ITIN.forEach(it=>{const on=iids.has(it.id); if(on&&!map.hasLayer(it.marker))it.marker.addTo(map); if(!on&&map.hasLayer(it.marker))map.removeLayer(it.marker);});
